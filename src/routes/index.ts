@@ -21,7 +21,7 @@ const router = Router();
 router.get("/health", (_req, res) => {
   res.status(200).json({
     success: true,
-    message: "LocalLens AI API is running",
+    message: "LocalLens API is running",
   });
 });
 
