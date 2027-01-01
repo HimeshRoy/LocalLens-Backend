@@ -6,6 +6,7 @@ import {
      type RelationshipLabel,
      type RelationshipSummary,
 } from "./follow.types.js";
+import { sendPushToUser } from "../../services/push.service.js";
 
 const USER_CARD_SELECT = {
      id: true,
@@ -260,6 +261,36 @@ export const followUser = async (
                ? "Follow request sent."
                : "Following user.";
 
+     void (async () => {
+          const actor = await prisma.user.findUnique({
+               where: { id: currentUserId },
+               select: { fullName: true, username: true },
+          });
+          if (!actor) return;
+
+          if (relationship.isRequested) {
+               await sendPushToUser(targetUserId, {
+                    title: "New Follow Request",
+                    body: `${actor.fullName} (@${actor.username}) requested to follow you.`,
+                    channelId: "social",
+                    data: {
+                         type: "FOLLOW_REQUEST",
+                         username: actor.username,
+                    },
+               });
+          } else if (relationship.isFriend) {
+               await sendPushToUser(targetUserId, {
+                    title: "You're Now Friends!",
+                    body: `${actor.fullName} followed you back — you can message each other now.`,
+                    channelId: "social",
+                    data: {
+                         type: "NEW_FRIEND",
+                         username: actor.username,
+                    },
+               });
+          }
+     })();
+
      return {
           statusCode: 200,
           success: true,
@@ -413,6 +444,24 @@ export const acceptFollowRequest = async (
      }
 
      const relationship = await getRelationshipBetween(currentUserId, followerId);
+
+     void (async () => {
+          const approver = await prisma.user.findUnique({
+               where: { id: currentUserId },
+               select: { fullName: true, username: true },
+          });
+          if (!approver) return;
+
+          await sendPushToUser(followerId, {
+               title: "Follow Request Accepted",
+               body: `${approver.fullName} (@${approver.username}) accepted your follow request.`,
+               channelId: "social",
+               data: {
+                    type: "FOLLOW_ACCEPTED",
+                    username: approver.username,
+               },
+          });
+     })();
 
      return {
           statusCode: 200,

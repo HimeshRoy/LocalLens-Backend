@@ -10,6 +10,8 @@ import {
      type ISharedPlaceSnapshot,
 } from "./chat.models.js";
 import { getOnlineStatusMap } from "./chat.presence.js";
+import { sendPushToUser } from "../../services/push.service.js";
+
 
 export interface ChatServiceResult<T = unknown> {
      statusCode: number;
@@ -452,6 +454,36 @@ export const sendChatMessage = async (
      };
      emitToUser(recipientId, "chat:new_message", eventPayload);
      emitToUser(currentUserId, "chat:new_message", eventPayload);
+
+     // Fire-and-forget push only when the recipient is offline in Redis
+     void (async () => {
+          const onlineMap = await getOnlineStatusMap([recipientId]);
+          if (onlineMap.get(recipientId)) return;
+
+          const sender = await prisma.user.findUnique({
+               where: { id: currentUserId },
+               select: { fullName: true, username: true, avatar: true },
+          });
+
+          const senderName = sender?.fullName || `@${sender?.username ?? "Someone"}`;
+          const body =
+               payload.type === "PLACE"
+                    ? cleanText || `Shared a place: ${sharedPlace?.name ?? "LocalLens Spot"}`
+                    : cleanText.slice(0, 140);
+
+          await sendPushToUser(recipientId, {
+               title: senderName,
+               body,
+               channelId: "messages",
+               data: {
+                    type: "CHAT_MESSAGE",
+                    conversationId: String(conversation._id),
+                    peerName: sender?.fullName ?? "",
+                    peerUsername: sender?.username ?? "",
+                    peerAvatar: sender?.avatar ?? "",
+               },
+          });
+     })();
 
      return {
           statusCode: 201,

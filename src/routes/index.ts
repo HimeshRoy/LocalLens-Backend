@@ -17,7 +17,7 @@ import verificationRequestRoutes from "../modules/verification-request/verificat
 import appRoutes from "../modules/app/app.routes.js";
 import followRoutes from "../modules/follow/follow.routes.js";
 import chatRoutes from "../modules/chat/chat.routes.js";
-
+import notificationRoutes from "../modules/notification/notification.routes.js";
 
 const router = Router();
 
@@ -44,6 +44,7 @@ router.use("/feed", feedRoutes);
 router.use("/follows", followRoutes);
 router.use("/chat", chatRoutes);
 router.use("/admin", adminRoutes);
+router.use("/notifications", notificationRoutes);
 router.use("/app", appRoutes);
 
 export default router;
