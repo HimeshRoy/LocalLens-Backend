@@ -16,6 +16,7 @@ import adminRoutes from "../modules/admin/admin.routes.js";
 import verificationRequestRoutes from "../modules/verification-request/verification-request.routes.js";
 import appRoutes from "../modules/app/app.routes.js";
 import followRoutes from "../modules/follow/follow.routes.js";
+import chatRoutes from "../modules/chat/chat.routes.js";
 
 
 const router = Router();
@@ -41,6 +42,7 @@ router.use("/location", locationRoutes);
 router.use("/ai", aiRoutes);
 router.use("/feed", feedRoutes);
 router.use("/follows", followRoutes);
+router.use("/chat", chatRoutes);
 router.use("/admin", adminRoutes);
 router.use("/app", appRoutes);
 
