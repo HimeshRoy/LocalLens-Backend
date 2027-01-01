@@ -3,6 +3,8 @@ import { isChatDbReady } from "../../config/chat-db.js";
 import { prisma } from "../../config/prisma.js";
 import { emitToUser } from "../../config/socket.js";
 import { getRelationshipBetween } from "../follow/follow.service.js";
+import { isBlockedBetween } from "../safety/safety.service.js";
+
 import {
      ChatConversation,
      ChatMessage,
@@ -91,6 +93,14 @@ export const getOrCreateConversation = async (
                statusCode: 400,
                success: false,
                message: "You cannot start a conversation with yourself.",
+          };
+     }
+
+     if (await isBlockedBetween(currentUserId, targetUserId)) {
+          return {
+               statusCode: 403,
+               success: false,
+               message: "Messaging is unavailable with this user.",
           };
      }
 
@@ -354,6 +364,14 @@ export const sendChatMessage = async (
                statusCode: 400,
                success: false,
                message: "Invalid conversation recipient.",
+          };
+     }
+
+     if (await isBlockedBetween(currentUserId, recipientId)) {
+          return {
+               statusCode: 403,
+               success: false,
+               message: "Messaging is unavailable with this user.",
           };
      }
 

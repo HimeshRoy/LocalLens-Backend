@@ -7,6 +7,8 @@ import {
      type RelationshipSummary,
 } from "./follow.types.js";
 import { sendPushToUser } from "../../services/push.service.js";
+import { isBlockedBetween } from "../safety/safety.service.js";
+
 
 const USER_CARD_SELECT = {
      id: true,
@@ -191,6 +193,15 @@ export const followUser = async (
                message: "You cannot follow yourself.",
           };
      }
+
+     if (await isBlockedBetween(currentUserId, targetUserId)) {
+          return {
+               statusCode: 403,
+               success: false,
+               message: "You cannot follow this user.",
+          };
+     }
+
 
      const target = await prisma.user.findUnique({
           where: { id: targetUserId },
