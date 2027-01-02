@@ -9,15 +9,15 @@ import routes from "./routes/index.js";
 
 const app: Express = express();
 
+app.set("trust proxy", 1);
 app.use(helmet());
-
 app.use(morgan("dev"));
 
 const allowedOrigins = [
   "https://locallensai.in",
   "https://web.locallensai.in",
   "http://localhost:3000",
-  "http://localhost:5173/",
+  "http://localhost:5173",
 ];
 
 app.use(
@@ -28,11 +28,14 @@ app.use(
 );
 
 app.use(express.json());
-
 app.use(cookieParser());
 
-app.use("/api/v1", routes);
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
+app.use("/api/v1", routes);
 app.use(errorHandler);
+
 
 export default app;
